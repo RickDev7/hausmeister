@@ -1,30 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FolderOpen, Undo2, XCircle } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 import { useI18n } from "@/hooks/use-i18n";
 import {
   filterCheckIns,
   groupCheckInsByDate,
-  getUniqueAddressNames,
   type CheckInFilters,
 } from "@/lib/check-ins";
-import { formatCheckInDate, formatCheckInTime, formatExportDate } from "@/lib/format-locale";
+import { formatCheckInDate, formatCheckInTime } from "@/lib/format-locale";
 import { getWasteTypeLabel } from "@/lib/waste-type-labels";
-import { WASTE_TYPES, type CheckIn } from "@/types";
-import { Card, CardContent } from "@/components/ui/card";
+import type { CheckIn } from "@/types";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { X } from "lucide-react";
+import { RefCard, SectionTitle } from "@/components/ui/ref-card";
+import { cn } from "@/lib/utils";
 
 export function CheckInHistory() {
   const { checkIns, loading } = useApp();
@@ -33,100 +23,75 @@ export function CheckInHistory() {
 
   const filtered = useMemo(() => filterCheckIns(checkIns, filters), [checkIns, filters]);
   const grouped = useMemo(() => groupCheckInsByDate(filtered), [filtered]);
-  const addressNames = useMemo(() => getUniqueAddressNames(checkIns), [checkIns]);
 
-  const hasActiveFilters = Boolean(filters.wasteType || filters.addressName);
+  const wasteTypesPills: Array<{ key: CheckInFilters["wasteType"]; label: string }> = [
+    { key: undefined, label: t.filters.allTypes },
+    { key: "Papier", label: getWasteTypeLabel("Papier", t) },
+    { key: "Gelbe Tonne", label: getWasteTypeLabel("Gelbe Tonne", t) },
+    { key: "Biomüll", label: getWasteTypeLabel("Biomüll", t) },
+    { key: "Restmüll", label: getWasteTypeLabel("Restmüll", t) },
+  ];
 
   if (loading) {
-    return <LoadingSpinner />;
+    return (
+      <div className="flex justify-center py-12">
+        <LoadingSpinner />
+      </div>
+    );
   }
 
   if (checkIns.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <FolderOpen className="h-12 w-12 text-muted-foreground" />
-          <p className="font-medium">{t.history.empty}</p>
-          <p className="text-sm text-muted-foreground">{t.history.emptyHint}</p>
-        </CardContent>
-      </Card>
+      <RefCard className="flex flex-col items-center p-8 text-center">
+        <span className="material-symbols-outlined text-5xl text-primary" aria-hidden>
+          history
+        </span>
+        <h3 className="mt-3 font-bold text-on-surface">{t.history.empty}</h3>
+        <p className="mt-1 text-sm text-on-surface-variant">{t.history.emptyHint}</p>
+      </RefCard>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-2">
-        <Select
-          value={filters.addressName ?? "all"}
-          onValueChange={(v) =>
-            setFilters({ ...filters, addressName: v === "all" ? undefined : v })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={t.history.filterAddress} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t.filters.allAddresses}</SelectItem>
-            {addressNames.map((name) => (
-              <SelectItem key={name} value={name}>
-                {name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="space-y-4">
+      <SectionTitle>{t.history.title}</SectionTitle>
 
-        <Select
-          value={filters.wasteType ?? "all"}
-          onValueChange={(v) =>
-            setFilters({
-              ...filters,
-              wasteType: v === "all" ? undefined : (v as CheckInFilters["wasteType"]),
-            })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={t.history.filterType} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t.filters.allTypes}</SelectItem>
-            {WASTE_TYPES.map((wt) => (
-              <SelectItem key={wt} value={wt}>
-                {getWasteTypeLabel(wt, t)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {wasteTypesPills.map(({ key, label }) => {
+          const active = filters.wasteType === key;
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setFilters({ ...filters, wasteType: key })}
+              className={cn(
+                "whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer",
+                active
+                  ? "bg-primary text-on-primary"
+                  : "border border-outline-variant bg-surface text-on-surface-variant"
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      {hasActiveFilters && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setFilters({})}
-          className="w-full"
-        >
-          <X className="h-4 w-4" />
-          {t.filters.clear}
-        </Button>
-      )}
-
       {filtered.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          {t.history.noFilterResults}
-        </p>
+        <p className="py-8 text-center text-sm text-on-surface-variant">{t.history.noFilterResults}</p>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {Array.from(grouped.entries()).map(([dateKey, items]) => (
-            <section key={dateKey} className="space-y-2">
-              <h2 className="px-1 text-sm font-semibold text-primary">
+            <div key={dateKey} className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-on-surface-variant">
                 {formatCheckInDate(items[0].checkedAt, locale)}
-              </h2>
-              <div className="space-y-1">
+              </p>
+              <RefCard className="overflow-hidden p-0">
                 {items.map((checkIn) => (
-                  <CheckInHistoryItem key={checkIn.id} checkIn={checkIn} />
+                  <CheckInHistoryRow key={checkIn.id} checkIn={checkIn} />
                 ))}
-              </div>
-            </section>
+              </RefCard>
+            </div>
           ))}
         </div>
       )}
@@ -134,9 +99,9 @@ export function CheckInHistory() {
   );
 }
 
-function CheckInHistoryItem({ checkIn }: { checkIn: CheckIn }) {
+function CheckInHistoryRow({ checkIn }: { checkIn: CheckIn }) {
   const { undoCheckInForEvent } = useApp();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [submitting, setSubmitting] = useState(false);
   const isMissed = checkIn.status === "missed";
   const wasteLabel = getWasteTypeLabel(checkIn.wasteType, t);
@@ -152,43 +117,38 @@ function CheckInHistoryItem({ checkIn }: { checkIn: CheckIn }) {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-container-lowest px-4 py-3">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-medium">
-            {checkIn.addressName} — {wasteLabel}
-          </p>
-          {isMissed && (
-            <Badge variant="outline" className="gap-1 shrink-0 border-destructive/40 bg-destructive/10 text-destructive">
-              <XCircle className="h-3 w-3" />
-              {t.checkIn.missedDone}
-            </Badge>
-          )}
-        </div>
-        <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-          <p>
-            {t.checkIn.putOutDate}: {formatExportDate(checkIn.putOutDate, locale)}
-          </p>
-          <p>
-            {t.checkIn.collectionDate}: {formatExportDate(checkIn.collectionDate, locale)}
-          </p>
-          {checkIn.note && <p className="truncate">{checkIn.note}</p>}
-        </div>
-      </div>
-      <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-        {formatCheckInTime(checkIn.checkedAt)}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={handleUndo}
-        disabled={submitting}
-        title={t.checkIn.undo}
-        aria-label={t.checkIn.undo}
-        className="shrink-0 text-muted-foreground"
+    <div className="ref-list-row">
+      <div
+        className={cn(
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+          isMissed ? "bg-error-container/40 text-error" : "bg-primary-container text-primary"
+        )}
       >
-        <Undo2 className="h-4 w-4" />
-      </Button>
+        <span className="material-symbols-outlined text-[24px]" aria-hidden>
+          {isMissed ? "cancel" : "check_circle"}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold text-on-surface">{wasteLabel}</p>
+        <p className="truncate text-sm text-on-surface-variant">
+          {formatCheckInTime(checkIn.checkedAt)} · {checkIn.addressName}
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <span className={cn("text-xs font-bold", isMissed ? "text-error" : "text-primary")}>
+          {isMissed ? t.checkIn.missedDone : t.checkIn.done}
+        </span>
+        <button
+          type="button"
+          onClick={handleUndo}
+          disabled={submitting}
+          className="rounded-full p-1.5 text-on-surface-variant hover:bg-surface-container-low cursor-pointer"
+          title={t.checkIn.undo}
+          aria-label={t.checkIn.undo}
+        >
+          <Undo2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
     </div>
   );
 }

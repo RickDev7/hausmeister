@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RefCard } from "@/components/ui/ref-card";
 import { Button } from "@/components/ui/button";
 
 interface CollectionFiltersBarProps {
@@ -32,14 +33,14 @@ export function CollectionFiltersBar({
   const hasActiveFilters = hasActiveCollectionFilters(filters);
 
   return (
-    <div className="space-y-3">
+    <RefCard className="space-y-3 p-4">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder={t.filters.search}
           value={filters.search ?? ""}
           onChange={(e) => onChange({ ...filters, search: e.target.value || undefined })}
-          className="pl-10"
+          className="rounded-xl border-outline-variant bg-surface-container-low pl-10"
         />
       </div>
 
@@ -50,7 +51,7 @@ export function CollectionFiltersBar({
             onChange({ ...filters, addressId: v === "all" ? undefined : v })
           }
         >
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl border-outline-variant bg-surface">
             <SelectValue placeholder={t.filters.addressPlaceholder} />
           </SelectTrigger>
           <SelectContent>
@@ -69,7 +70,7 @@ export function CollectionFiltersBar({
             onChange({ ...filters, type: v === "all" ? undefined : (v as CollectionFilters["type"]) })
           }
         >
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl border-outline-variant bg-surface">
             <SelectValue placeholder={t.filters.typePlaceholder} />
           </SelectTrigger>
           <SelectContent>
@@ -83,36 +84,17 @@ export function CollectionFiltersBar({
         </Select>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Input
-          type="date"
-          value={filters.dateFrom ?? ""}
-          onChange={(e) =>
-            onChange({ ...filters, dateFrom: e.target.value || undefined })
-          }
-          aria-label={t.filters.dateFrom}
-        />
-        <Input
-          type="date"
-          value={filters.dateTo ?? ""}
-          onChange={(e) =>
-            onChange({ ...filters, dateTo: e.target.value || undefined })
-          }
-          aria-label={t.filters.dateTo}
-        />
-      </div>
-
       {hasActiveFilters && (
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
-          onClick={() => onChange({ search: filters.search })}
-          className="w-full"
+          className="w-full rounded-xl"
+          onClick={() => onChange({})}
         >
           <X className="h-4 w-4" />
           {t.filters.clear}
         </Button>
       )}
-    </div>
+    </RefCard>
   );
 }

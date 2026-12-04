@@ -1,4 +1,5 @@
-import { addDays, format, subDays } from "date-fns";
+import { format, subDays } from "date-fns";
+import { addDaysToDateKey, getBerlinTodayKey } from "@/lib/berlin-date";
 import {
   getAllCollections,
   getSettings,
@@ -8,7 +9,11 @@ import {
   getCheckInByEventId,
 } from "@/lib/db";
 import { generateId } from "@/lib/utils";
-import type { CollectionEvent, NotificationSettings } from "@/types";
+import {
+  getNotificationAlertCopy,
+  getUnknownAddressLabel,
+} from "@/lib/notification-messages";
+import type { CollectionEvent, Locale, NotificationSettings } from "@/types";
 import {
   buildNotificationKey,
   isNotificationTimeReached,
@@ -54,11 +59,13 @@ export async function sendTestNotification(): Promise<boolean> {
   if (!("Notification" in window)) return false;
   if (Notification.permission !== "granted") return false;
 
-  await showNotification(
-    "Teste: Planejador de Lixo",
-    "As notificações estão funcionando corretamente!",
-    "test-notification"
-  );
+  const settings = await getSettings();
+  const { title, body } = getNotificationAlertCopy(settings.locale, "test", {
+    type: "unknown",
+    typeLabel: "",
+    collectionDate: "",
+  }, "");
+  await showNotification(title, body, "test-notification");
   return true;
 }
 
@@ -102,13 +109,13 @@ export async function checkAndShowNotifications(
   const shown = await getShownNotifications();
   const shownSet = new Set(shown.map((s) => `${s.collectionEventId}_${s.kind}`));
 
-  const today = format(new Date(), "yyyy-MM-dd");
-  const tomorrow = format(addDays(new Date(), 1), "yyyy-MM-dd");
+  const today = getBerlinTodayKey();
+  const tomorrow = addDaysToDateKey(today, 1);
 
   await cleanupOldNotifications(format(subDays(new Date(), 30), "yyyy-MM-dd"));
 
   for (const event of events) {
-    await processEventNotification(event, addressMap, settings.notifications, {
+    await processEventNotification(event, addressMap, settings.notifications, settings.locale, {
       today,
       tomorrow,
       shownSet,
@@ -120,24 +127,23 @@ async function processEventNotification(
   event: CollectionEvent,
   addressMap: Map<string, string>,
   settings: NotificationSettings,
+  locale: Locale,
   ctx: {
     today: string;
     tomorrow: string;
     shownSet: Set<string>;
   }
 ): Promise<void> {
-  const addressName = addressMap.get(event.addressId) ?? "Desconhecido";
+  const addressName =
+    addressMap.get(event.addressId) ?? getUnknownAddressLabel(locale);
   const putOutDate = event.putOutDate;
 
   if (settings.dayBeforeEnabled && putOutDate === ctx.tomorrow) {
     const kind: NotificationKind = "day_before";
     const key = buildNotificationKey(event.id, kind);
     if (!ctx.shownSet.has(key) && isNotificationTimeReached(settings.dayBeforeTime)) {
-      await showNotification(
-        `Amanhã: ${event.typeLabel}`,
-        `${addressName} — colocar ${event.typeLabel} na rua amanhã (coleta ${event.collectionDate}).`,
-        key
-      );
+      const { title, body } = getNotificationAlertCopy(locale, kind, event, addressName);
+      await showNotification(title, body, key);
       await markNotificationShown({
         id: generateId(),
         collectionEventId: event.id,
@@ -152,11 +158,8 @@ async function processEventNotification(
     const kind: NotificationKind = "day_of";
     const key = buildNotificationKey(event.id, kind);
     if (!ctx.shownSet.has(key) && isNotificationTimeReached(settings.dayOfTime)) {
-      await showNotification(
-        `Hoje: ${event.typeLabel}`,
-        `${addressName} — colocar ${event.typeLabel} na rua hoje (coleta ${event.collectionDate}).`,
-        key
-      );
+      const { title, body } = getNotificationAlertCopy(locale, "day_of", event, addressName);
+      await showNotification(title, body, key);
       await markNotificationShown({
         id: generateId(),
         collectionEventId: event.id,
@@ -172,11 +175,13 @@ async function processEventNotification(
       if (!ctx.shownSet.has(eveningKey) && isNotificationTimeReached(settings.eveningReminderTime)) {
         const checkIn = await getCheckInByEventId(event.id);
         if (!checkIn) {
-          await showNotification(
-            `Lembrete: ${event.typeLabel}`,
-            `${addressName} — ainda sem check-in para colocar o lixo hoje.`,
-            eveningKey
+          const { title, body } = getNotificationAlertCopy(
+            locale,
+            "evening_missed",
+            event,
+            addressName
           );
+          await showNotification(title, body, eveningKey);
           await markNotificationShown({
             id: generateId(),
             collectionEventId: event.id,

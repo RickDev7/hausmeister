@@ -33,6 +33,11 @@ const labels: WeeklyReportLabels = {
   addressSummary: "{name}: {checkIns}/{scheduled} ({missed} não saíram, {pending} pendentes)",
   pendingLine: "• {date} — {address} ({type})",
   missedLine: "• {date} — {address} ({type}): {note}",
+  putOutDate: "Colocar na rua",
+  collectionDate: "Coleta oficial",
+  generatedAt: "Gerado em",
+  page: "Página",
+  reportVersion: "Relatório v2.0",
 };
 
 const sampleReport: WeeklyReport = {
@@ -50,16 +55,22 @@ const sampleReport: WeeklyReport = {
     {
       eventId: "e1",
       date: "2026-07-06",
+      putOutDate: "2026-07-06",
+      collectionDate: "2026-07-07",
       addressName: "Hauptstr. 1",
       typeLabel: "Biomüll",
+      wasteType: "biomuell",
       status: "done",
       checkedAt: "2026-07-06T08:30:00.000Z",
     },
     {
       eventId: "e2",
       date: "2026-07-10",
+      putOutDate: "2026-07-10",
+      collectionDate: "2026-07-11",
       addressName: "Hauptstr. 1",
       typeLabel: "Restmüll",
+      wasteType: "restmuell",
       status: "pending",
     },
   ],
@@ -78,6 +89,7 @@ describe("weeklyReportToCsv", () => {
   it("includes unified events table with note column", () => {
     const csv = weeklyReportToCsv(sampleReport, labels);
     expect(csv).toContain("Todas as coletas");
+    expect(csv).toContain("Colocar na rua;Coleta oficial");
     expect(csv).toContain("Status;Check-in em;Nota");
   });
 });

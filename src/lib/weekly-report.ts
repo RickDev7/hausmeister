@@ -1,14 +1,18 @@
-import { endOfWeek, format, startOfWeek } from "date-fns";
+import { endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from "date-fns";
 import { isMissedCheckIn } from "@/lib/services/check-in-service";
-import type { CheckIn, CollectionEvent } from "@/types";
+import type { CheckIn, CollectionEvent, CollectionType } from "@/types";
 
 export type WeeklyReportStatus = "done" | "pending" | "missed";
 
 export interface WeeklyReportRow {
   eventId: string;
+  /** @deprecated Prefer putOutDate — mantido para CSV legado. */
   date: string;
+  putOutDate: string;
+  collectionDate: string;
   addressName: string;
   typeLabel: string;
+  wasteType: CollectionType;
   status: WeeklyReportStatus;
   checkedAt?: string;
   note?: string;
@@ -43,22 +47,31 @@ export function getWeekBounds(referenceDate: Date = new Date()): { start: string
   };
 }
 
+export function getMonthBounds(referenceDate: Date = new Date()): { start: string; end: string } {
+  const start = startOfMonth(referenceDate);
+  const end = endOfMonth(referenceDate);
+  return {
+    start: format(start, "yyyy-MM-dd"),
+    end: format(end, "yyyy-MM-dd"),
+  };
+}
+
 function resolveRowStatus(checkIn?: CheckIn): WeeklyReportStatus {
   if (!checkIn) return "pending";
   if (isMissedCheckIn(checkIn)) return "missed";
   return "done";
 }
 
-export function computeWeeklyReport(
+function computeReportForRange(
   collections: CollectionEvent[],
   checkIns: CheckIn[],
   addressMap: Map<string, string>,
-  referenceDate: Date = new Date()
+  start: string,
+  end: string
 ): WeeklyReport {
-  const { start, end } = getWeekBounds(referenceDate);
   const checkedByEventId = new Map(checkIns.map((c) => [c.collectionEventId, c]));
 
-  const weekEvents = collections
+  const periodEvents = collections
     .filter((e) => e.putOutDate >= start && e.putOutDate <= end)
     .sort(
       (a, b) =>
@@ -66,14 +79,17 @@ export function computeWeeklyReport(
         (addressMap.get(a.addressId) ?? "").localeCompare(addressMap.get(b.addressId) ?? "")
     );
 
-  const rows: WeeklyReportRow[] = weekEvents.map((event) => {
+  const rows: WeeklyReportRow[] = periodEvents.map((event) => {
     const checkIn = checkedByEventId.get(event.id);
     const status = resolveRowStatus(checkIn);
     return {
       eventId: event.id,
       date: event.putOutDate,
+      putOutDate: event.putOutDate,
+      collectionDate: event.collectionDate,
       addressName: addressMap.get(event.addressId) ?? "Desconhecido",
       typeLabel: event.typeLabel,
+      wasteType: event.type,
       status,
       checkedAt: checkIn?.checkedAt,
       note: status === "missed" ? checkIn?.note : undefined,
@@ -118,8 +134,34 @@ export function computeWeeklyReport(
   };
 }
 
+export function computeWeeklyReport(
+  collections: CollectionEvent[],
+  checkIns: CheckIn[],
+  addressMap: Map<string, string>,
+  referenceDate: Date = new Date()
+): WeeklyReport {
+  const { start, end } = getWeekBounds(referenceDate);
+  return computeReportForRange(collections, checkIns, addressMap, start, end);
+}
+
+export function computeMonthlyReport(
+  collections: CollectionEvent[],
+  checkIns: CheckIn[],
+  addressMap: Map<string, string>,
+  referenceDate: Date = new Date()
+): WeeklyReport {
+  const { start, end } = getMonthBounds(referenceDate);
+  return computeReportForRange(collections, checkIns, addressMap, start, end);
+}
+
 export function shiftWeek(referenceDate: Date, weeks: number): Date {
   const d = new Date(referenceDate);
   d.setDate(d.getDate() + weeks * 7);
+  return d;
+}
+
+export function shiftMonth(referenceDate: Date, months: number): Date {
+  const d = new Date(referenceDate);
+  d.setMonth(d.getMonth() + months);
   return d;
 }

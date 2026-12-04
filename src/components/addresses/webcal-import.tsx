@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Link2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 import { useI18n } from "@/hooks/use-i18n";
 import { importFromWebcal } from "@/lib/services/address-service";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function WebcalImport() {
+export function WebcalImport({ variant = "default" }: { variant?: "default" | "outline" }) {
   const { refresh } = useApp();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -44,10 +43,20 @@ export function WebcalImport() {
 
   return (
     <>
-      <Button variant="outline" className="w-full" onClick={() => setOpen(true)}>
-        <Link2 className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={
+          variant === "outline"
+            ? "btn-outline w-full cursor-pointer"
+            : "flex flex-1 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 text-sm font-semibold text-on-surface cursor-pointer"
+        }
+      >
+        <span className="material-symbols-outlined text-[20px]" aria-hidden>
+          link
+        </span>
         {t.addresses.importWebcal}
-      </Button>
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -74,17 +83,19 @@ export function WebcalImport() {
                 placeholder={t.addresses.webcalNamePlaceholder}
               />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button
+            {error && <p className="text-sm text-error">{error}</p>}
+            <button
+              type="button"
               onClick={handleImport}
               disabled={!url.trim() || !name.trim() || loading}
-              className="w-full"
+              className="w-full bg-primary text-on-primary font-headline-md py-sm rounded-lg flex items-center justify-center cursor-pointer"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t.addresses.importBtn}
-            </Button>
+            </button>
           </div>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+

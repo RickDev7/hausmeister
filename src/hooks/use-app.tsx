@@ -11,6 +11,11 @@ import {
 } from "@/lib/db";
 import type { Address, AppSettings, CheckIn, CollectionEvent } from "@/types";
 import { DEFAULT_APP_SETTINGS } from "@/types";
+import { localeToHtmlLang } from "@/lib/locale-html";
+import {
+  didPutOutLeadDaysChange,
+  shouldResyncNotificationSchedule,
+} from "@/lib/settings-effects";
 import type { EnrichedCollection } from "@/lib/collections";
 import { performCheckIn, performMissedCollection, revertCheckIn, type CheckInOptions } from "@/lib/services/check-in-service";
 
@@ -69,21 +74,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateSettings = useCallback(async (newSettings: AppSettings) => {
-    const leadDaysChanged = newSettings.putOutLeadDays !== settings.putOutLeadDays;
+    const prev = settings;
+    const leadDaysChanged = didPutOutLeadDaysChange(prev, newSettings);
+    const resyncNotifications = shouldResyncNotificationSchedule(prev, newSettings);
+
     await saveSettings(newSettings);
     setSettings(newSettings);
+
+    if (newSettings.locale !== prev.locale) {
+      document.documentElement.lang = localeToHtmlLang(newSettings.locale);
+    }
 
     if (leadDaysChanged) {
       const updated = await recalculateAllPutOutDates(newSettings.putOutLeadDays);
       setCollections(updated);
+    }
+
+    if (resyncNotifications) {
       try {
+        const { syncNotificationsToServiceWorker } = await import("@/lib/notifications");
         const { syncPushSchedule } = await import("@/lib/push/client");
+        syncNotificationsToServiceWorker();
         await syncPushSchedule();
       } catch {
         // push opcional
       }
     }
-  }, [settings.putOutLeadDays]);
+  }, [settings]);
 
   const checkInForEvent = useCallback(
     async (event: EnrichedCollection, options?: Partial<CheckInOptions>) => {

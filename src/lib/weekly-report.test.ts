@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeWeeklyReport, getWeekBounds } from "./weekly-report";
+import {
+  computeMonthlyReport,
+  computeWeeklyReport,
+  getMonthBounds,
+  getWeekBounds,
+} from "./weekly-report";
 import type { CheckIn, CollectionEvent } from "@/types";
 
 const addressMap = new Map([["addr-1", "Hauptstr. 1"], ["addr-2", "Bahnhofweg 2"]]);
@@ -69,6 +74,28 @@ describe("getWeekBounds", () => {
     const bounds = getWeekBounds(new Date("2026-07-08"));
     expect(bounds.start).toBe("2026-07-06");
     expect(bounds.end).toBe("2026-07-12");
+  });
+});
+
+describe("computeMonthlyReport", () => {
+  it("groups by putOutDate within calendar month", () => {
+    const ref = new Date("2026-07-15T12:00:00");
+    const collections = [
+      event("e1", "addr-1", "2026-07-07", "2026-07-06"),
+      event("e2", "addr-1", "2026-08-02", "2026-07-28"),
+      event("e3", "addr-2", "2026-08-02", "2026-08-01"),
+    ];
+    const report = computeMonthlyReport(collections, [], addressMap, ref);
+    expect(report.scheduled).toBe(2);
+    expect(report.rows.map((r) => r.putOutDate)).toEqual(["2026-07-06", "2026-07-28"]);
+  });
+});
+
+describe("getMonthBounds", () => {
+  it("covers full calendar month", () => {
+    const bounds = getMonthBounds(new Date("2026-07-08"));
+    expect(bounds.start).toBe("2026-07-01");
+    expect(bounds.end).toBe("2026-07-31");
   });
 });
 

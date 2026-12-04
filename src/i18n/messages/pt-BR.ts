@@ -10,6 +10,26 @@ export const ptBR = {
   },
   home: {
     subtitle: "Quando colocar o lixo na rua",
+    greetingMorning: "Bom dia",
+    greetingAfternoon: "Boa tarde",
+    greetingEvening: "Boa noite",
+    greetingWithName: "{greeting}, {name}! 👋",
+    nextCollectionsIntro: "Aqui estão as suas próximas coletas.",
+    bannerText: "Separe, recicle e cuide da nossa cidade.",
+    bannerEmpty: "Hoje não há lixo para colocar na rua.",
+    bannerBio: "Hoje é dia de colocar o orgânico na rua!",
+    bannerPaper: "Hoje é dia de colocar o papel na rua!",
+    bannerYellow: "Hoje é dia de separar as embalagens!",
+    bannerRest: "Hoje é dia de colocar o lixo residual na rua!",
+    bannerGlass: "Hoje é dia de colocar o vidro na rua!",
+    bannerSpecial: "Hoje é dia da coleta especial!",
+    bannerMulti: "Hoje temos várias coletas. Não se esqueça!",
+    todayCardTitle: "Hoje é o dia de colocar na rua!",
+    nextCollection: "Próxima coleta",
+    pendingLabel: "Pendentes",
+    completionLabel: "Concluídas",
+    addressesCount: "{count} endereço(s) ativo(s)",
+    upcomingList: "Próximas coletas",
     today: "Hoje",
     tomorrow: "Amanhã",
     upcoming: "Próximos dias",
@@ -18,6 +38,29 @@ export const ptBR = {
     welcome: "Bem-vindo ao Planejador de Lixo!",
     welcomeHint: "Importe arquivos .ics do seu serviço de coleta em \"Endereços\".",
     noFilterResults: "Nenhuma coleta encontrada para os filtros selecionados.",
+    overdue: "Atrasadas",
+    noOverdue: "Nenhuma pendência em atraso",
+    agendaTitle: "Agenda",
+    agendaPlacementTitle: "Agenda de colocação",
+    placementCount: "{count} colocação(ões) prevista(s)",
+    placementCountOne: "1 colocação prevista",
+    todayPutOutBanner: "Hoje é dia de colocar o lixo na rua!",
+    statusLabel: "Estado",
+    statusPending: "Pendente",
+    statusDone: "Concluído",
+    statusMissed: "Não saiu",
+    openFilters: "Abrir filtros",
+    dayNotice: {
+      badge: "Aviso do dia",
+      todayTitle: "Hoje é dia de colocar o lixo na rua!",
+      todayCount: "{count} colocação(ões) para hoje",
+      noTodayTitle: "Hoje não há lixo para colocar na rua.",
+      nextPutOut: "Próxima colocação: {date}",
+      allDoneTitle: "Tudo pronto! Você já confirmou todas as colocações de hoje.",
+      overdueTitle: "Pendências em atraso",
+      overdueHint: "Datas anteriores ainda sem confirmação — não confundir com as próximas coletas.",
+      putOut: "Colocar na rua",
+    },
   },
   checkIn: {
     action: "Check-in",
@@ -45,6 +88,8 @@ export const ptBR = {
     prevMonth: "Mês anterior",
     nextMonth: "Próximo mês",
     dayDetail: "Coletas do dia",
+    monthEvents: "{count} coletas neste mês",
+    noDayEvents: "Nenhuma coleta neste dia",
   },
   history: {
     title: "Histórico",
@@ -61,6 +106,9 @@ export const ptBR = {
     filterType: "Tipo de lixo",
     report: {
       title: "Resumo semanal",
+      titleMonth: "Resumo mensal",
+      rangeWeek: "Semana",
+      rangeMonth: "Mês",
       scheduled: "Agendadas",
       checkIns: "Check-ins",
       missed: "Não saíram",
@@ -80,8 +128,11 @@ export const ptBR = {
       missedSection: "Não saíram",
       checkInsSection: "Check-ins realizados",
       noData: "Nenhuma coleta nesta semana",
+      noDataMonth: "Nenhuma coleta neste mês",
       prevWeek: "Semana anterior",
       nextWeek: "Próxima semana",
+      prevMonth: "Mês anterior",
+      nextMonth: "Próximo mês",
       email: "E-mail",
       share: "Compartilhar",
       excel: "Excel",
@@ -98,6 +149,14 @@ export const ptBR = {
       addressSummary: "{name}: {checkIns}/{scheduled} ({missed} não saíram, {pending} pendentes)",
       pendingLine: "• {date} — {address} ({type})",
       missedLine: "• {date} — {address} ({type}): {note}",
+      weekChart: "Evolução da semana",
+      chartScheduled: "Agendadas",
+      chartDone: "Check-ins",
+      putOutDate: "Colocar na rua",
+      collectionDate: "Coleta oficial",
+      generatedAt: "Gerado em",
+      page: "Página",
+      reportVersion: "Relatório v2.0",
     },
   },
   addresses: {
@@ -105,6 +164,9 @@ export const ptBR = {
     subtitle: "Gerenciar arquivos ICS",
     import: "Importar arquivo .ics",
     importWebcal: "Importar via URL (webcal)",
+    bulkImportTitle: "Importar mais arquivos",
+    bulkImportHint: "Selecione um ou vários calendários .ics",
+    activeCount: "{count} ativo(s)",
     empty: "Nenhum endereço ainda",
     emptyHint: "Envie arquivos .ics de calendário do seu serviço de coleta.",
     collections: "coletas",
@@ -161,6 +223,7 @@ export const ptBR = {
     pushPartial:
       "Push não registado no servidor. Verifique VAPID/Redis/QStash na Vercel e reative as notificações.",
     pushResync: "Re-sincronizar lembretes",
+    appTagline: "Local, privado e offline no seu dispositivo",
   },
   onboarding: {
     step1title: "Importe seu calendário",
@@ -182,6 +245,7 @@ export const ptBR = {
     dateTo: "Data final",
     typePlaceholder: "Tipo de lixo",
     addressPlaceholder: "Endereço",
+    panelTitle: "Filtros",
   },
   wasteTypes: {
     Restmüll: "Lixo residual",
@@ -205,6 +269,19 @@ export const ptBR = {
     close: "Fechar",
     unknown: "Desconhecido",
     offline: "Você está offline. Seus dados locais continuam disponíveis.",
+    notifications: "Notificações e ajustes",
+  },
+  notificationAlerts: {
+    tomorrowTitle: "Amanhã: {type}",
+    tomorrowBody:
+      "{address} — colocar {type} na rua amanhã (coleta oficial {collectionDate}).",
+    todayTitle: "Hoje: {type}",
+    todayBody:
+      "{address} — colocar {type} na rua hoje (coleta oficial {collectionDate}).",
+    eveningTitle: "Lembrete: {type}",
+    eveningBody: "{address} — ainda sem check-in para colocar o lixo hoje.",
+    testTitle: "Teste: Planejador de Lixo",
+    testBody: "As notificações estão funcionando corretamente!",
   },
 };
 
@@ -220,6 +297,26 @@ export interface Messages {
   };
   home: {
     subtitle: string;
+    greetingMorning: string;
+    greetingAfternoon: string;
+    greetingEvening: string;
+    greetingWithName: string;
+    nextCollectionsIntro: string;
+    bannerText: string;
+    bannerEmpty: string;
+    bannerBio: string;
+    bannerPaper: string;
+    bannerYellow: string;
+    bannerRest: string;
+    bannerGlass: string;
+    bannerSpecial: string;
+    bannerMulti: string;
+    todayCardTitle: string;
+    nextCollection: string;
+    pendingLabel: string;
+    completionLabel: string;
+    addressesCount: string;
+    upcomingList: string;
     today: string;
     tomorrow: string;
     upcoming: string;
@@ -228,6 +325,29 @@ export interface Messages {
     welcome: string;
     welcomeHint: string;
     noFilterResults: string;
+    overdue: string;
+    noOverdue: string;
+    agendaTitle: string;
+    agendaPlacementTitle: string;
+    placementCount: string;
+    placementCountOne: string;
+    todayPutOutBanner: string;
+    statusLabel: string;
+    statusPending: string;
+    statusDone: string;
+    statusMissed: string;
+    openFilters: string;
+    dayNotice: {
+      badge: string;
+      todayTitle: string;
+      todayCount: string;
+      noTodayTitle: string;
+      nextPutOut: string;
+      allDoneTitle: string;
+      overdueTitle: string;
+      overdueHint: string;
+      putOut: string;
+    };
   };
   checkIn: {
     action: string;
@@ -255,6 +375,8 @@ export interface Messages {
     prevMonth: string;
     nextMonth: string;
     dayDetail: string;
+    monthEvents: string;
+    noDayEvents: string;
   };
   history: {
     title: string;
@@ -271,6 +393,9 @@ export interface Messages {
     filterType: string;
     report: {
       title: string;
+      titleMonth: string;
+      rangeWeek: string;
+      rangeMonth: string;
       scheduled: string;
       checkIns: string;
       missed: string;
@@ -290,8 +415,11 @@ export interface Messages {
       missedSection: string;
       checkInsSection: string;
       noData: string;
+      noDataMonth: string;
       prevWeek: string;
       nextWeek: string;
+      prevMonth: string;
+      nextMonth: string;
       email: string;
       share: string;
       excel: string;
@@ -306,6 +434,14 @@ export interface Messages {
       addressSummary: string;
       pendingLine: string;
       missedLine: string;
+      weekChart: string;
+      chartScheduled: string;
+      chartDone: string;
+      putOutDate: string;
+      collectionDate: string;
+      generatedAt: string;
+      page: string;
+      reportVersion: string;
     };
   };
   addresses: {
@@ -334,6 +470,9 @@ export interface Messages {
     webcalUrlPlaceholder: string;
     webcalNamePlaceholder: string;
     webcalError: string;
+    bulkImportTitle: string;
+    bulkImportHint: string;
+    activeCount: string;
   };
   settings: {
     title: string;
@@ -366,6 +505,7 @@ export interface Messages {
     pushOk: string;
     pushPartial: string;
     pushResync: string;
+    appTagline: string;
   };
   onboarding: {
     step1title: string;
@@ -387,6 +527,7 @@ export interface Messages {
     dateTo: string;
     typePlaceholder: string;
     addressPlaceholder: string;
+    panelTitle: string;
   };
   wasteTypes: Record<
     "Restmüll" | "Biomüll" | "Papier" | "Gelbe Tonne" | "Sperrmüll" | "Grünschnitt",
@@ -396,5 +537,21 @@ export interface Messages {
     "restmuell" | "biomuell" | "papier" | "gelbe_tonne" | "sondermuell" | "glas" | "unknown",
     string
   >;
-  common: { loading: string; close: string; unknown: string; offline: string };
+  common: {
+    loading: string;
+    close: string;
+    unknown: string;
+    offline: string;
+    notifications: string;
+  };
+  notificationAlerts: {
+    tomorrowTitle: string;
+    tomorrowBody: string;
+    todayTitle: string;
+    todayBody: string;
+    eveningTitle: string;
+    eveningBody: string;
+    testTitle: string;
+    testBody: string;
+  };
 }

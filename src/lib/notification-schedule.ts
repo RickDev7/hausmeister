@@ -1,5 +1,10 @@
 import { addDays, format, parseISO, subDays } from "date-fns";
-import type { CollectionEvent, NotificationSettings } from "@/types";
+import { getBerlinTodayKey } from "@/lib/berlin-date";
+import {
+  getNotificationAlertCopy,
+  getUnknownAddressLabel,
+} from "@/lib/notification-messages";
+import type { CollectionEvent, Locale, NotificationSettings } from "@/types";
 
 export type NotificationKind = "day_before" | "day_of" | "evening_missed";
 
@@ -32,6 +37,7 @@ export function buildPushSchedule(
   events: CollectionEvent[],
   addressMap: Map<string, string>,
   settings: NotificationSettings,
+  locale: Locale = "pt-BR",
   now = new Date(),
   horizonDays = 60
 ): ScheduledPushNotification[] {
@@ -39,10 +45,11 @@ export function buildPushSchedule(
 
   const horizon = addDays(now, horizonDays);
   const schedules: ScheduledPushNotification[] = [];
-  const todayStr = format(now, "yyyy-MM-dd");
+  const todayStr = getBerlinTodayKey(now);
 
   for (const event of events) {
-    const addressName = addressMap.get(event.addressId) ?? "Desconhecido";
+    const addressName =
+      addressMap.get(event.addressId) ?? getUnknownAddressLabel(locale);
     const putOutDate = event.putOutDate;
 
     if (settings.dayBeforeEnabled) {
@@ -50,11 +57,12 @@ export function buildPushSchedule(
       const sendAt = combineDateAndTime(dayBefore, settings.dayBeforeTime);
       if (sendAt > now && sendAt <= horizon) {
         const kind: NotificationKind = "day_before";
+        const copy = getNotificationAlertCopy(locale, kind, event, addressName);
         schedules.push({
           id: buildNotificationKey(event.id, kind),
           sendAt: sendAt.toISOString(),
-          title: `Amanhã: ${event.typeLabel}`,
-          body: `${addressName} — colocar ${event.typeLabel} na rua amanhã (coleta ${event.collectionDate}).`,
+          title: copy.title,
+          body: copy.body,
           tag: buildNotificationKey(event.id, kind),
           kind,
           collectionEventId: event.id,
@@ -66,11 +74,12 @@ export function buildPushSchedule(
       const sendAt = combineDateAndTime(putOutDate, settings.dayOfTime);
       if (sendAt > now && sendAt <= horizon && putOutDate >= todayStr) {
         const kind: NotificationKind = "day_of";
+        const copy = getNotificationAlertCopy(locale, kind, event, addressName);
         schedules.push({
           id: buildNotificationKey(event.id, kind),
           sendAt: sendAt.toISOString(),
-          title: `Hoje: ${event.typeLabel}`,
-          body: `${addressName} — colocar ${event.typeLabel} na rua hoje (coleta ${event.collectionDate}).`,
+          title: copy.title,
+          body: copy.body,
           tag: buildNotificationKey(event.id, kind),
           kind,
           collectionEventId: event.id,
@@ -82,11 +91,12 @@ export function buildPushSchedule(
       const sendAt = combineDateAndTime(putOutDate, settings.eveningReminderTime);
       if (sendAt > now && sendAt <= horizon && putOutDate >= todayStr) {
         const kind: NotificationKind = "evening_missed";
+        const copy = getNotificationAlertCopy(locale, kind, event, addressName);
         schedules.push({
           id: buildNotificationKey(event.id, kind),
           sendAt: sendAt.toISOString(),
-          title: `Lembrete: ${event.typeLabel}`,
-          body: `${addressName} — ainda sem check-in para colocar o lixo hoje.`,
+          title: copy.title,
+          body: copy.body,
           tag: buildNotificationKey(event.id, kind),
           kind,
           collectionEventId: event.id,

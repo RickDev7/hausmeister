@@ -1,7 +1,4 @@
-import {
-  addDays,
-  format,
-} from "date-fns";
+import { addDaysToDateKey, getBerlinTodayKey } from "@/lib/berlin-date";
 import type { CollectionEvent, CollectionType } from "@/types";
 
 export interface CollectionFilters {
@@ -13,6 +10,7 @@ export interface CollectionFilters {
 }
 
 export interface GroupedCollections {
+  overdue: EnrichedCollection[];
   today: EnrichedCollection[];
   tomorrow: EnrichedCollection[];
   upcoming: EnrichedCollection[];
@@ -49,22 +47,27 @@ export function enrichCollections(
   }));
 }
 
-/** Agrupa pela data de colocar na rua (putOutDate), nunca pela coleta oficial. */
-export function groupCollections(events: EnrichedCollection[]): GroupedCollections {
-  const today = new Date();
-  const todayStr = format(today, "yyyy-MM-dd");
-  const tomorrowStr = format(addDays(today, 1), "yyyy-MM-dd");
+function sortByPutOut(a: EnrichedCollection, b: EnrichedCollection): number {
+  return (
+    a.putOutDate.localeCompare(b.putOutDate) ||
+    a.addressName.localeCompare(b.addressName)
+  );
+}
 
-  const future = events
-    .filter((e) => e.putOutDate >= todayStr)
-    .sort(
-      (a, b) =>
-        a.putOutDate.localeCompare(b.putOutDate) ||
-        a.addressName.localeCompare(b.addressName)
-    );
+/** Agrupa pela data de colocar na rua (putOutDate), fuso Europe/Berlin. */
+export function groupCollections(
+  events: EnrichedCollection[],
+  todayKey: string = getBerlinTodayKey()
+): GroupedCollections {
+  const tomorrowStr = addDaysToDateKey(todayKey, 1);
+  const sorted = [...events].sort(sortByPutOut);
+
+  const overdue = sorted.filter((e) => e.putOutDate < todayKey);
+  const future = sorted.filter((e) => e.putOutDate >= todayKey);
 
   return {
-    today: future.filter((e) => e.putOutDate === todayStr),
+    overdue,
+    today: future.filter((e) => e.putOutDate === todayKey),
     tomorrow: future.filter((e) => e.putOutDate === tomorrowStr),
     upcoming: future.filter((e) => e.putOutDate > tomorrowStr),
   };

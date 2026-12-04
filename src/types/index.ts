@@ -130,7 +130,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
 };
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-  theme: "system",
+  theme: "light",
   notifications: DEFAULT_NOTIFICATION_SETTINGS,
   locale: "pt-BR",
   viewMode: "detailed",

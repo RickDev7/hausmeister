@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/hooks/use-app";
 import { I18nProvider } from "@/hooks/use-i18n";
@@ -9,22 +9,35 @@ import { PwaRegister } from "@/components/pwa-register";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Onboarding } from "@/components/onboarding/onboarding";
 import { OfflineBanner } from "@/components/offline-banner";
+import { AppSettingsSync } from "@/components/app-settings-sync";
 
-const roboto = Roboto({
-  variable: "--font-roboto",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Planejador de Lixo",
+  title: "Müllplaner - Calendário de Coletas",
   description: "Datas de coleta de lixo a partir de arquivos .ics – local e privado",
   other: { google: "notranslate" },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Planejador de Lixo",
+    title: "Müllplaner",
   },
   icons: {
     icon: [
@@ -36,13 +49,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#006a60" },
-    { media: "(prefers-color-scheme: dark)", color: "#141218" },
-  ],
+  themeColor: "#166534",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -54,21 +65,28 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       translate="no"
-      className={`${roboto.variable} notranslate h-full`}
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} notranslate h-full`}
       suppressHydrationWarning
     >
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        />
+      </head>
       <body
-        className="min-h-full bg-surface text-foreground antialiased"
+        className="min-h-full bg-background text-on-surface selection:bg-primary/30 antialiased"
         suppressHydrationWarning
       >
         <AppProvider>
           <I18nProvider>
             <ThemeProvider>
+              <AppSettingsSync />
               <PwaRegister />
               <OfflineBanner />
               <NotificationScheduler />
               <Onboarding />
-              <main className="mx-auto min-h-full max-w-lg px-4 pb-24 pt-0">
+              <main className="mx-auto min-h-full max-w-[480px] px-4 pb-28 pt-2">
                 {children}
               </main>
               <BottomNav />
@@ -79,3 +97,4 @@ export default function RootLayout({
     </html>
   );
 }
+

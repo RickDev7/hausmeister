@@ -77,7 +77,12 @@ export async function registerBackgroundPushSchedule(): Promise<boolean> {
   if (!settings.notifications.enabled) return false;
 
   const addressMap = buildAddressMap(addresses);
-  const schedules = buildPushSchedule(collections, addressMap, settings.notifications);
+  const schedules = buildPushSchedule(
+    collections,
+    addressMap,
+    settings.notifications,
+    settings.locale
+  );
 
   const res = await fetch("/api/push/register", {
     method: "POST",

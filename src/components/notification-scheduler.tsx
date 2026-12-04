@@ -18,7 +18,7 @@ export function NotificationScheduler() {
     syncNotificationsToServiceWorker();
     syncPushSchedule();
     return startNotificationScheduler(map);
-  }, [addresses, collections, settings.notifications]);
+  }, [addresses, collections, settings.notifications, settings.locale]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;

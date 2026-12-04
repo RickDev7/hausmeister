@@ -1,3 +1,4 @@
+import { addDaysToDateKey, getBerlinTodayKey } from "@/lib/berlin-date";
 import type { Locale } from "@/types";
 
 function toBcp47(locale: Locale): string {
@@ -34,6 +35,52 @@ export function getWeekdayLabels(locale: Locale): string[] {
   });
 }
 
+/** Cabeçalho de dia na agenda: "HOJE — 06 DEZEMBRO". */
+export function formatAgendaDayHeader(
+  dateStr: string,
+  locale: Locale,
+  labels: { today: string; tomorrow: string }
+): string {
+  const todayKey = getBerlinTodayKey();
+  const tomorrowKey = addDaysToDateKey(todayKey, 1);
+  const bcp47 = toBcp47(locale);
+  const date = new Date(`${dateStr}T12:00:00`);
+  const dayMonth = new Intl.DateTimeFormat(bcp47, {
+    day: "2-digit",
+    month: "long",
+  })
+    .format(date)
+    .toUpperCase();
+
+  if (dateStr === todayKey) {
+    return `${labels.today.toUpperCase()} — ${dayMonth}`;
+  }
+  if (dateStr === tomorrowKey) {
+    return `${labels.tomorrow.toUpperCase()} — ${dayMonth}`;
+  }
+
+  const weekday = new Intl.DateTimeFormat(bcp47, { weekday: "long" }).format(date).toUpperCase();
+  return `${weekday} — ${dayMonth}`;
+}
+
+export function formatAgendaCurrentDate(locale: Locale, todayKey = getBerlinTodayKey()): string {
+  return new Intl.DateTimeFormat(toBcp47(locale), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${todayKey}T12:00:00`));
+}
+
+/** Cartão «Dom, 6 de dez.» na home. */
+export function formatPutOutCardDate(dateStr: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(toBcp47(locale), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(`${dateStr}T12:00:00`));
+}
+
 export function formatLongDate(dateStr: string, locale: Locale): string {
   return new Intl.DateTimeFormat(toBcp47(locale), {
     weekday: "long",
@@ -59,12 +106,11 @@ export function formatCollectionDate(
   locale: Locale,
   labels: { today: string; tomorrow: string }
 ): string {
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
+  const todayKey = getBerlinTodayKey();
+  const tomorrowKey = addDaysToDateKey(todayKey, 1);
 
-  if (dateStr === toDateKey(today)) return labels.today;
-  if (dateStr === toDateKey(tomorrow)) return labels.tomorrow;
+  if (dateStr === todayKey) return labels.today;
+  if (dateStr === tomorrowKey) return labels.tomorrow;
 
   return new Intl.DateTimeFormat(toBcp47(locale), {
     weekday: "long",

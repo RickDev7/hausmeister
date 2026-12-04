@@ -1,17 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Pencil, Trash2, Calendar, MapPin } from "lucide-react";
+import { useState, useRef } from "react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 import { useI18n } from "@/hooks/use-i18n";
 import { saveAddress } from "@/lib/db";
-import { buildAddressColorMap, getAddressColor } from "@/lib/address-colors";
-import { reimportAddress, removeAddress } from "@/lib/services/address-service";
+import { reimportAddress, removeAddress, importMultipleAddresses, filterIcsFiles } from "@/lib/services/address-service";
 import type { Address } from "@/types";
-import { AddressImport } from "@/components/addresses/address-import";
 import { WebcalImport } from "@/components/addresses/webcal-import";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { RefCard, SectionTitle } from "@/components/ui/ref-card";
 
 export function AddressManager() {
   const { addresses, collections, loading, refresh } = useApp();
@@ -29,14 +26,15 @@ export function AddressManager() {
   const [editing, setEditing] = useState<Address | null>(null);
   const [editName, setEditName] = useState("");
   const [deleting, setDeleting] = useState<Address | null>(null);
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const colorMap = useMemo(() => buildAddressColorMap(addresses), [addresses]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getEventCount = (addressId: string) =>
     collections.filter((c) => c.addressId === addressId).length;
 
   const handleEdit = (address: Address) => {
+    setMenuOpen(null);
     setEditing(address);
     setEditName(address.name);
   };
@@ -70,92 +68,116 @@ export function AddressManager() {
   };
 
   const handleReimport = async (address: Address, file: File) => {
+    setMenuOpen(null);
     await reimportAddress(address, file);
     await refresh();
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    const icsFiles = filterIcsFiles(files);
+    if (icsFiles.length === 0) return;
+    setSaving(true);
+    try {
+      await importMultipleAddresses(icsFiles);
+      await refresh();
+    } finally {
+      setSaving(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   if (loading) {
-    return <LoadingSpinner />;
+    return (
+      <div className="flex justify-center py-16">
+        <LoadingSpinner />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
-      <AddressImport />
-      <WebcalImport />
+    <div className="mt-4 space-y-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".ics,text/calendar"
+        multiple
+        className="hidden"
+        onChange={handleFileUpload}
+      />
+
+      <ImportActions>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={saving}
+          className="btn-primary w-full cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[22px]" aria-hidden>
+            add
+          </span>
+          {t.addresses.import}
+        </button>
+        <WebcalImport variant="outline" />
+      </ImportActions>
 
       {addresses.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <MapPin className="h-12 w-12 text-muted-foreground" />
-            <p className="font-medium">{t.addresses.empty}</p>
-            <p className="text-sm text-muted-foreground">{t.addresses.emptyHint}</p>
-          </CardContent>
-        </Card>
+        <RefCard className="space-y-3 p-8 text-center">
+          <span className="material-symbols-outlined text-5xl text-on-surface-variant" aria-hidden>
+            location_off
+          </span>
+          <p className="font-semibold text-on-surface">{t.addresses.empty}</p>
+          <p className="text-sm text-on-surface-variant">{t.addresses.emptyHint}</p>
+        </RefCard>
       ) : (
-        <div className="space-y-3">
-          {addresses.map((address) => {
-            const color = getAddressColor(address.id, colorMap);
-            return (
-              <Card key={address.id}>
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: color.light, color: color.main }}
-                  >
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{address.name}</p>
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Calendar className="h-3 w-3" />
-                      {getEventCount(address.id)} {t.addresses.collections}
-                    </p>
-                  </div>
-                  <div className="flex gap-1">
-                    <label className="inline-flex cursor-pointer">
-                      <input
-                        type="file"
-                        accept=".ics,text/calendar"
-                        className="sr-only"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (file) await handleReimport(address, file);
-                          e.target.value = "";
-                        }}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon"
+        <section className="space-y-3">
+          <SectionTitle>{t.addresses.title}</SectionTitle>
+          <div className="space-y-3">
+            {addresses.map((address) => {
+              const count = getEventCount(address.id);
+              const menuId = address.id;
+              return (
+                <RefCard key={address.id} className="relative p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-primary">
+                      <span className="material-symbols-outlined" aria-hidden>
+                        calendar_month
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-bold text-on-surface">{address.name}</h3>
+                      <p className="text-sm text-on-surface-variant">
+                        {count} {t.addresses.collections}
+                      </p>
+                    </div>
+                    <div className="relative">
+                      <button
                         type="button"
-                        title={t.addresses.reimport}
-                        aria-label={t.addresses.reimport}
+                        onClick={() => setMenuOpen(menuOpen === menuId ? null : menuId)}
+                        className="rounded-full p-2 text-on-surface-variant hover:bg-surface-container-low cursor-pointer"
+                        aria-label={t.addresses.edit}
                       >
-                        <Calendar className="h-4 w-4" />
-                      </Button>
-                    </label>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(address)}
-                      aria-label={t.addresses.edit}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setDeleting(address)}
-                      className="text-destructive hover:text-destructive"
-                      aria-label={t.addresses.deleteBtn}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                        <MoreHorizontal className="h-5 w-5" />
+                      </button>
+                      {menuOpen === menuId && (
+                        <AddressMenu
+                          onEdit={() => handleEdit(address)}
+                          onDelete={() => {
+                            setMenuOpen(null);
+                            setDeleting(address);
+                          }}
+                          onReimport={(file) => handleReimport(address, file)}
+                          t={t}
+                        />
+                      )}
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                </RefCard>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
@@ -174,9 +196,9 @@ export function AddressManager() {
                 onKeyDown={(e) => e.key === "Enter" && saveEdit()}
               />
             </div>
-            <Button onClick={saveEdit} disabled={!editName.trim() || saving} className="w-full">
+            <button type="button" onClick={saveEdit} disabled={!editName.trim() || saving} className="btn-primary w-full cursor-pointer">
               {t.addresses.save}
-            </Button>
+            </button>
           </div>
         </DialogContent>
       </Dialog>
@@ -186,20 +208,74 @@ export function AddressManager() {
           <DialogHeader>
             <DialogTitle>{t.addresses.delete}</DialogTitle>
             <DialogDescription>
-              {deleting &&
-                t.addresses.deleteDescription.replace("{name}", deleting.name)}
+              {deleting && t.addresses.deleteDescription.replace("{name}", deleting.name)}
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setDeleting(null)} className="flex-1">
+            <button type="button" onClick={() => setDeleting(null)} className="btn-outline flex-1 cursor-pointer">
               {t.addresses.cancel}
-            </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={saving} className="flex-1">
+            </button>
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={saving}
+              className="flex-1 rounded-xl bg-error py-3 font-semibold text-on-error cursor-pointer"
+            >
               {t.addresses.deleteBtn}
-            </Button>
+            </button>
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function ImportActions({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-3">{children}</div>;
+}
+
+function AddressMenu({
+  onEdit,
+  onDelete,
+  onReimport,
+  t,
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+  onReimport: (file: File) => void;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
+  return (
+    <div className="absolute right-0 top-10 z-20 min-w-[160px] overflow-hidden rounded-xl border border-outline-variant bg-surface py-1 shadow-lg">
+      <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-surface-container-low">
+        <input
+          type="file"
+          accept=".ics,text/calendar"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onReimport(file);
+            e.target.value = "";
+          }}
+        />
+        {t.addresses.reimport}
+      </label>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface-container-low cursor-pointer"
+      >
+        <Pencil className="h-4 w-4" />
+        {t.addresses.edit}
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-error hover:bg-error-container/30 cursor-pointer"
+      >
+        <Trash2 className="h-4 w-4" />
+        {t.addresses.deleteBtn}
+      </button>
     </div>
   );
 }

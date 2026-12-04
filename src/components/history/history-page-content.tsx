@@ -12,7 +12,7 @@ export function HistoryPageContent() {
   return (
     <>
       <AppHeader title={t.history.title} subtitle={t.history.subtitle} />
-      <div className="space-y-4 py-4">
+      <div className="space-y-6">
         <WeeklyReportCard />
         <HistoryStats />
         <CheckInHistory />

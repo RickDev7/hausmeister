@@ -1,6 +1,6 @@
 importScripts("/sw-bg-notifications.js");
 
-const CACHE_NAME = "muellplaner-v4";
+const CACHE_NAME = "muellplaner-v6";
 const STATIC_ASSETS = [
   "/",
   "/calendar",
@@ -10,6 +10,8 @@ const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/home/eco-banner.jpg",
+  "/branding/kile-logo.png",
   "/sw-bg-notifications.js",
 ];
 
