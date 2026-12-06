@@ -8,6 +8,8 @@ import { getCollectionTypeLabel } from "@/lib/waste-type-labels";
 import { useApp } from "@/hooks/use-app";
 import { useI18n } from "@/hooks/use-i18n";
 import { CheckInDialog } from "@/components/collections/check-in-dialog";
+import { wasteTypeHomeCardClass } from "@/lib/waste-type-styles";
+import { cn } from "@/lib/utils";
 
 interface HomeTodayPutOutCardProps {
   event: EnrichedCollection;
@@ -44,7 +46,7 @@ export function HomeTodayPutOutCard({ event, showDayTitle = true }: HomeTodayPut
 
   return (
     <>
-      <article className="home-today-card">
+      <article className={cn("home-today-card", wasteTypeHomeCardClass(event.type))}>
         <div className="home-today-card__top">
           <span className="material-symbols-outlined text-[22px] text-white/90" aria-hidden>
             calendar_clock
@@ -69,15 +71,16 @@ export function HomeTodayPutOutCard({ event, showDayTitle = true }: HomeTodayPut
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="text-2xl font-extrabold tracking-tight text-white">{typeLabel}</h2>
+              {showAddress && (
+                <p className="mt-1 truncate text-sm text-white/90">{event.addressName}</p>
+              )}
+              <p className="mt-0.5 text-xs font-medium text-white/85">
+                {t.checkIn.collectionDate}: {collectionLabel}
+              </p>
               {detailed && (
-                <>
-                  {showAddress && (
-                    <p className="mt-1 truncate text-sm text-white/90">{event.addressName}</p>
-                  )}
-                  <p className="text-xs text-white/80">
-                    {t.checkIn.collectionDate}: {collectionLabel}
-                  </p>
-                </>
+                <p className="text-xs text-white/75">
+                  {t.checkIn.putOutDate}: {formatPutOutCardDate(event.putOutDate, locale)}
+                </p>
               )}
             </div>
           </div>

@@ -66,21 +66,4 @@ export function homeBannerMessageKey(state: HomeBannerState): HomeBannerMessageK
   }
 }
 
-export function homeBannerCssModifier(type: CollectionType): string {
-  switch (type) {
-    case "biomuell":
-      return "bio";
-    case "papier":
-      return "paper";
-    case "gelbe_tonne":
-      return "yellow";
-    case "restmuell":
-      return "rest";
-    case "glas":
-      return "glass";
-    case "sondermuell":
-      return "special";
-    default:
-      return "rest";
-  }
-}
+export { wasteTypeCssModifier as homeBannerCssModifier } from "@/lib/waste-type-styles";

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Undo2, XCircle } from "lucide-react";
 import { getTypeMeta } from "@/lib/collection-types";
 import { getCollectionTypeLabel } from "@/lib/waste-type-labels";
-import { wasteTypeAccentClass } from "@/lib/waste-type-styles";
+import { wasteTypeAccentClass, wasteTypeRowAccentClass } from "@/lib/waste-type-styles";
 import { formatExportDate } from "@/lib/format-locale";
 import type { EnrichedCollection } from "@/lib/collections";
 import { useApp } from "@/hooks/use-app";
@@ -129,7 +129,10 @@ export function CollectionItem({ event, showDate = false, variant = "default" }:
           type="button"
           onClick={isResolved ? handleUndo : handleCheckIn}
           disabled={submitting}
-          className="ref-list-row w-full cursor-pointer text-left transition-colors hover:bg-surface-container-low"
+          className={cn(
+            "ref-list-row w-full cursor-pointer text-left transition-colors hover:bg-surface-container-low",
+            wasteTypeRowAccentClass(event.type)
+          )}
         >
           <span
             className={cn(
@@ -185,7 +188,12 @@ export function CollectionItem({ event, showDate = false, variant = "default" }:
 
   return (
     <>
-      <RefCard className="flex items-center justify-between gap-3 p-4">
+      <RefCard
+        className={cn(
+          "flex items-center justify-between gap-3 p-4",
+          wasteTypeRowAccentClass(event.type)
+        )}
+      >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className={cn("waste-icon-badge", wasteTypeAccentClass(event.type))}>
             {isCompleted ? (
