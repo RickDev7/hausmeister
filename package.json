@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "push:setup": "node scripts/generate-vapid-keys.mjs"
+    "push:setup": "node scripts/generate-vapid-keys.mjs",
+    "icons:generate": "node scripts/generate-muellplan-icons.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.18",
@@ -41,6 +42,8 @@
     "eslint": "^9",
     "eslint-config-next": "^15.5.19",
     "fake-indexeddb": "^6.2.5",
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.9"

@@ -1,7 +1,8 @@
 import type { Messages } from "./pt-BR";
 
 export const en: Messages = {
-  appName: "Waste Planner",
+  appName: "MüllPlan",
+  brandTagline: "Dein Abfallkalender. Einfach organisiert.",
   nav: {
     home: "Home",
     calendar: "Calendar",
@@ -37,7 +38,7 @@ export const en: Messages = {
     upcoming: "Upcoming",
     noToday: "Nothing to put out today",
     noTomorrow: "Nothing to put out tomorrow",
-    welcome: "Welcome to Waste Planner!",
+    welcome: "Welcome to MüllPlan!",
     welcomeHint: "Import .ics files under \"Addresses\".",
     noFilterResults: "No collections match the filters.",
     overdue: "Overdue",
@@ -280,7 +281,7 @@ export const en: Messages = {
       "{address} — put out {type} today (official collection {collectionDate}).",
     eveningTitle: "Reminder: {type}",
     eveningBody: "{address} — no check-in yet for putting bins out today.",
-    testTitle: "Test: Waste Planner",
+    testTitle: "Test: MüllPlan",
     testBody: "Notifications are working correctly!",
   },
 };

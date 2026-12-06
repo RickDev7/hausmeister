@@ -7,7 +7,7 @@ export function getGermanPdfReportLabels(period: PdfReportPeriod): WeeklyReportL
   const isWeek = period === "weekly";
   return {
     locale: "de",
-    appName: "Müllplaner",
+    appName: "MüllPlan",
     documentTitle: "Abfallentsorgungsbericht",
     title: isWeek ? "Wochenübersicht" : "Monatsübersicht",
     scheduled: "Geplante Abholungen",

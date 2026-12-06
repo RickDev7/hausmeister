@@ -54,7 +54,7 @@ export function HomeRefHeader({
       <h1 className="mt-4 font-headline-lg text-[1.65rem] font-extrabold leading-tight tracking-tight text-on-surface">
         {greetingLine}
       </h1>
-      <p className="mt-1 text-sm text-on-surface-variant">{t.home.nextCollectionsIntro}</p>
+      <p className="mt-1 text-sm text-on-surface-variant">{t.brandTagline}</p>
     </header>
   );
 }

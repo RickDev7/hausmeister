@@ -1,5 +1,6 @@
 export const ptBR = {
-  appName: "Planejador de Lixo",
+  appName: "MüllPlan",
+  brandTagline: "Dein Abfallkalender. Einfach organisiert.",
   nav: {
     home: "Início",
     calendar: "Calendário",
@@ -35,7 +36,7 @@ export const ptBR = {
     upcoming: "Próximos dias",
     noToday: "Nada para colocar na rua hoje",
     noTomorrow: "Nada para colocar na rua amanhã",
-    welcome: "Bem-vindo ao Planejador de Lixo!",
+    welcome: "Bem-vindo ao MüllPlan!",
     welcomeHint: "Importe arquivos .ics do seu serviço de coleta em \"Endereços\".",
     noFilterResults: "Nenhuma coleta encontrada para os filtros selecionados.",
     overdue: "Atrasadas",
@@ -280,13 +281,14 @@ export const ptBR = {
       "{address} — colocar {type} na rua hoje (coleta oficial {collectionDate}).",
     eveningTitle: "Lembrete: {type}",
     eveningBody: "{address} — ainda sem check-in para colocar o lixo hoje.",
-    testTitle: "Teste: Planejador de Lixo",
+    testTitle: "Teste: MüllPlan",
     testBody: "As notificações estão funcionando corretamente!",
   },
 };
 
 export interface Messages {
   appName: string;
+  brandTagline: string;
   nav: {
     home: string;
     calendar: string;

@@ -1,6 +1,6 @@
 importScripts("/sw-bg-notifications.js");
 
-const CACHE_NAME = "muellplaner-v8";
+const CACHE_NAME = "muellplaner-v9";
 const STATIC_ASSETS = [
   "/",
   "/calendar",
@@ -8,8 +8,11 @@ const STATIC_ASSETS = [
   "/addresses",
   "/settings",
   "/manifest.webmanifest",
+  "/favicon.ico",
+  "/apple-touch-icon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-512-maskable.png",
   "/home/eco-banner.jpg",
   "/branding/kile-logo.png",
   "/sw-bg-notifications.js",
@@ -58,7 +61,7 @@ self.addEventListener("push", (event) => {
   try {
     payload = event.data.json();
   } catch {
-    payload = { title: "Planejador de Lixo", body: event.data.text() };
+    payload = { title: "MüllPlan", body: event.data.text() };
   }
 
   event.waitUntil(
@@ -68,7 +71,7 @@ self.addEventListener("push", (event) => {
         if (hasCheckIn) return;
       }
 
-      await self.registration.showNotification(payload.title || "Planejador de Lixo", {
+      await self.registration.showNotification(payload.title || "MüllPlan", {
         body: payload.body || "",
         tag: payload.tag || "muellplaner-push",
         icon: "/icons/icon-192.png",
