@@ -45,5 +45,7 @@ export function getGermanPdfReportLabels(period: PdfReportPeriod): WeeklyReportL
     page: "Seite",
     reportVersion: "Abfallentsorgungsbericht",
     scheduledTotal: "Gesamtanzahl der Abholungen",
+    signaturePlaceDate: "Ort, Datum",
+    signature: "Unterschrift",
   };
 }

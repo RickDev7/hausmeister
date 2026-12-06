@@ -2,7 +2,7 @@ import type { Messages } from "./pt-BR";
 
 export const en: Messages = {
   appName: "MüllPlan",
-  brandTagline: "Dein Abfallkalender. Einfach organisiert.",
+  brandTagline: "Your waste calendar. Simply organized.",
   nav: {
     home: "Home",
     calendar: "Calendar",

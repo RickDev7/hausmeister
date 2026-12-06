@@ -49,6 +49,10 @@ export interface WeeklyReportLabels {
   reportVersion: string;
   /** Rótulo opcional do total (PDF alemão). */
   scheduledTotal?: string;
+  /** PDF: legenda «Ort, Datum». */
+  signaturePlaceDate?: string;
+  /** PDF: legenda «Unterschrift». */
+  signature?: string;
 }
 
 /** Excel alemão/europeu usa ponto-e-vírgula como separador de colunas. */

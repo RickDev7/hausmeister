@@ -114,6 +114,8 @@ describe("buildWeeklyReportPdfHtml", () => {
     expect(html).toContain("page-frame");
     expect(html).toContain("repeat-header");
     expect(html).toContain("repeat-footer");
+    expect(html).toContain("signature-section");
+    expect(html).toContain("Unterschrift");
     expect(html).not.toContain("position: fixed");
   });
 });

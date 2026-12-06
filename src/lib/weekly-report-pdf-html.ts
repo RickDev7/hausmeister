@@ -315,6 +315,41 @@ export function buildWeeklyReportPdfHtml(
 
     .print-intro { display: none; }
 
+    .signature-section {
+      margin-top: 20px;
+      padding-top: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .signature-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .signature-field {
+      flex: 1 1 40%;
+      min-width: 62mm;
+      max-width: 100%;
+    }
+    .signature-field--wide {
+      flex: 1 1 55%;
+    }
+    .signature-line {
+      display: block;
+      width: 100%;
+      height: 14mm;
+      border-bottom: 1px solid #0c1a14;
+      margin-bottom: 3px;
+    }
+    .signature-caption {
+      display: block;
+      font-size: 7.5pt;
+      color: #5c6b62;
+      font-weight: 600;
+    }
+
     .screen-footer {
       margin-top: 16px; padding-top: 10px; border-top: 1px solid ${BORDER};
       font-size: 8pt; color: #94a3b8; text-align: center;
@@ -469,6 +504,23 @@ export function buildWeeklyReportPdfHtml(
                 </thead>
                 <tbody>${eventRows || `<tr><td colspan="7">—</td></tr>`}</tbody>
               </table>
+
+              ${
+                labels.signature && labels.signaturePlaceDate
+                  ? `<section class="signature-section" aria-label="${escapeAttr(labels.signature)}">
+                <div class="signature-grid">
+                  <div class="signature-field">
+                    <span class="signature-line" aria-hidden="true"></span>
+                    <span class="signature-caption">${escapeHtml(labels.signaturePlaceDate)}</span>
+                  </div>
+                  <div class="signature-field signature-field--wide">
+                    <span class="signature-line" aria-hidden="true"></span>
+                    <span class="signature-caption">${escapeHtml(labels.signature)}</span>
+                  </div>
+                </div>
+              </section>`
+                  : ""
+              }
 
               <footer class="screen-footer">${escapeHtml(docTitle)} · ${escapeHtml(period)}</footer>
             </main>

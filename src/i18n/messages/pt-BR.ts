@@ -1,6 +1,6 @@
 export const ptBR = {
   appName: "MüllPlan",
-  brandTagline: "Dein Abfallkalender. Einfach organisiert.",
+  brandTagline: "Seu calendário de lixo. Tudo organizado de forma simples.",
   nav: {
     home: "Início",
     calendar: "Calendário",
