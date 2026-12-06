@@ -688,6 +688,20 @@ body {
   font-size: 1.25rem;
 }
 
+/* Modais centrados — largura estável em telemóveis (evita faixa estreita). */
+.app-dialog-content {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  min-width: min(280px, calc(100% - 32px));
+  max-width: 420px;
+}
+
+.address-edit-dialog form,
+.address-edit-dialog input {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);

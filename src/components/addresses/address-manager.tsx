@@ -181,30 +181,41 @@ export function AddressManager() {
       )}
 
       <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent>
+        <DialogContent className="address-edit-dialog">
           <DialogHeader>
             <DialogTitle>{t.addresses.edit}</DialogTitle>
             <DialogDescription>{t.addresses.editDescription}</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
+          <form
+            className="flex w-full min-w-0 flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveEdit();
+            }}
+          >
+            <div className="flex w-full min-w-0 flex-col gap-2">
               <Label htmlFor="edit-name">{t.addresses.addressNameLabel}</Label>
               <Input
                 id="edit-name"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && saveEdit()}
+                autoComplete="off"
+                className="min-h-12 w-full min-w-0 text-base"
               />
             </div>
-            <button type="button" onClick={saveEdit} disabled={!editName.trim() || saving} className="btn-primary w-full cursor-pointer">
+            <button
+              type="submit"
+              disabled={!editName.trim() || saving}
+              className="btn-primary flex h-12 min-h-12 w-full cursor-pointer items-center justify-center text-center"
+            >
               {t.addresses.save}
             </button>
-          </div>
+          </form>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
+        <DialogContent className="address-edit-dialog">
           <DialogHeader>
             <DialogTitle>{t.addresses.delete}</DialogTitle>
             <DialogDescription>
