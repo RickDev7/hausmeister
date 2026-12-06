@@ -219,6 +219,7 @@ export const en: Messages = {
     install: "Install app",
     installHint: "Install on your device",
     privacy: "All data is stored locally on your device.",
+    versionLabel: "Version",
     iosHint: "On iPhone: Safari → Share → Add to Home Screen",
     pushOk: "Web Push active — reminders work with the app closed.",
     pushPartial:

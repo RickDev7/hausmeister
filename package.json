@@ -1,6 +1,6 @@
 {
   "name": "muellplaner",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
+    "test": "node scripts/sync-app-version.mjs && vitest run",
     "push:setup": "node scripts/generate-vapid-keys.mjs",
     "icons:generate": "node scripts/generate-muellplan-icons.mjs"
   },

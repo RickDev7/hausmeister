@@ -220,6 +220,7 @@ export const de: Messages = {
     install: "App installieren",
     installHint: "Auf Gerät installieren",
     privacy: "Alle Daten werden lokal gespeichert.",
+    versionLabel: "Version",
     iosHint: "iPhone: Safari → Teilen → Zum Home-Bildschirm",
     pushOk: "Web Push aktiv — Erinnerungen auch bei geschlossener App.",
     pushPartial:

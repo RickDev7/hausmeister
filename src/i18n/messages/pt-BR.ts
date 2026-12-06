@@ -219,6 +219,7 @@ export const ptBR = {
     install: "Instalar app",
     installHint: "Instalar no seu dispositivo",
     privacy: "Todos os dados são armazenados localmente no seu dispositivo.",
+    versionLabel: "Versão",
     iosHint: "No iPhone: Safari → Compartilhar → Adicionar à Tela de Início",
     pushOk: "Web Push ativo — lembretes funcionam com o app fechado.",
     pushPartial:
@@ -503,6 +504,7 @@ export interface Messages {
     install: string;
     installHint: string;
     privacy: string;
+    versionLabel: string;
     iosHint: string;
     pushOk: string;
     pushPartial: string;

@@ -1,7 +1,9 @@
 {
+  "id": "/",
   "name": "MüllPlan",
   "short_name": "MüllPlan",
   "description": "Dein Abfallkalender. Einfach organisiert.",
+  "version": "2.0.0",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#084826",

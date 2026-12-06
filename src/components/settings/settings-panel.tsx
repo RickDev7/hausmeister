@@ -14,6 +14,7 @@ import type { Locale, NotificationSettings, PutOutLeadDays, ViewMode } from "@/t
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { SectionTitle } from "@/components/ui/ref-card";
+import { formatAppVersionLabel } from "@/lib/app-version";
 
 export function SettingsPanel() {
   const { settings, updateSettings } = useApp();
@@ -241,7 +242,10 @@ export function SettingsPanel() {
         </div>
       </section>
 
-      <p className="pb-4 text-center text-xs text-on-surface-variant">{t.settings.privacy}</p>
+      <p className="pb-1 text-center text-xs text-on-surface-variant">{t.settings.privacy}</p>
+      <p className="pb-4 text-center text-xs font-medium tabular-nums text-on-surface-variant">
+        {t.settings.versionLabel}: {formatAppVersionLabel()}
+      </p>
     </div>
   );
 }

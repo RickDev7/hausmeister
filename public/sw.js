@@ -1,6 +1,6 @@
 importScripts("/sw-bg-notifications.js");
 
-const CACHE_NAME = "muellplaner-v9";
+const CACHE_NAME = "muellplaner-v10";
 const STATIC_ASSETS = [
   "/",
   "/calendar",
@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   "/addresses",
   "/settings",
   "/manifest.webmanifest",
+  "/app-version.json",
   "/favicon.ico",
   "/apple-touch-icon.png",
   "/icons/icon-192.png",
