@@ -237,7 +237,7 @@ function mergeSettings(stored: Partial<AppSettings> | undefined): AppSettings {
     locale: stored.locale ?? DEFAULT_APP_SETTINGS.locale,
     viewMode: stored.viewMode ?? DEFAULT_APP_SETTINGS.viewMode,
     putOutLeadDays: stored.putOutLeadDays ?? DEFAULT_APP_SETTINGS.putOutLeadDays,
-    onboardingCompleted: stored.onboardingCompleted ?? DEFAULT_APP_SETTINGS.onboardingCompleted,
+    onboardingCompleted: true,
     activeProfileId: stored.activeProfileId ?? DEFAULT_APP_SETTINGS.activeProfileId,
   };
 }

@@ -1,6 +1,6 @@
 importScripts("/sw-bg-notifications.js");
 
-const CACHE_NAME = "muellplaner-v7";
+const CACHE_NAME = "muellplaner-v8";
 const STATIC_ASSETS = [
   "/",
   "/calendar",

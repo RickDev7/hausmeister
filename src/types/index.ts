@@ -135,7 +135,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   locale: "pt-BR",
   viewMode: "detailed",
   putOutLeadDays: 1,
-  onboardingCompleted: false,
+  onboardingCompleted: true,
   activeProfileId: DEFAULT_PROFILE_ID,
 };
 

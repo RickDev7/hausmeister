@@ -7,7 +7,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { NotificationScheduler } from "@/components/notification-scheduler";
 import { PwaRegister } from "@/components/pwa-register";
 import { BottomNav } from "@/components/layout/bottom-nav";
-import { Onboarding } from "@/components/onboarding/onboarding";
 import { OfflineBanner } from "@/components/offline-banner";
 import { AppSettingsSync } from "@/components/app-settings-sync";
 
@@ -85,7 +84,6 @@ export default function RootLayout({
               <PwaRegister />
               <OfflineBanner />
               <NotificationScheduler />
-              <Onboarding />
               <main className="mx-auto min-h-full max-w-[480px] px-4 pb-28 pt-2">
                 {children}
               </main>
